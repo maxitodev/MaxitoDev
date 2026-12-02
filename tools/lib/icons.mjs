@@ -1,18 +1,28 @@
-// Iconos: Lucide (trazo, licencia ISC) para la interfaz y Simple Icons (CC0) para logos de tecnologías.
+// Iconos: Lucide (trazo, licencia ISC), Simple Icons (CC0) y SVGs oficiales personalizados en tools/assets/icons/.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { r, luminance, lighten } from './util.mjs';
 
-const nm = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'node_modules');
+const libDir = path.dirname(fileURLToPath(import.meta.url));
+const nm = path.join(libDir, '..', 'node_modules');
+const customDir = path.join(libDir, '..', 'assets', 'icons');
 const lucideDir = path.join(nm, 'lucide-static', 'icons');
 const siDir = path.join(nm, 'simple-icons', 'icons');
 const siData = JSON.parse(fs.readFileSync(path.join(nm, 'simple-icons', 'data', 'simple-icons.json'), 'utf8'));
 
+const CUSTOM_COLORS = {
+  openai: '#F5F6F8',
+  aws: '#FF9900',
+  linkedin: '#0A66C2',
+  fiverr: '#1DBF73',
+  whatsapp: '#25D366',
+  github: '#F5F6F8',
+};
+
 const lucideCache = new Map();
 
-/** Contenido interno (paths, círculos…) de un icono de Lucide. */
 function lucideInner(name) {
   if (!lucideCache.has(name)) {
     const file = path.join(lucideDir, `${name}.svg`);
@@ -29,10 +39,6 @@ function lucideInner(name) {
   return lucideCache.get(name);
 }
 
-/**
- * Icono de trazo (Lucide) de `size` px con esquina superior-izquierda en (x,y).
- * `sw` es el grosor en unidades del icono (24×24).
- */
 export function lucide(name, { x = 0, y = 0, size = 24, color = 'currentColor', sw = 2, attrs = '' } = {}) {
   const s = size / 24;
   return (
@@ -43,13 +49,16 @@ export function lucide(name, { x = 0, y = 0, size = 24, color = 'currentColor', 
   );
 }
 
-/** ¿Existe este logo de marca en Simple Icons? */
-export function hasBrand(slug) {
-  return fs.existsSync(path.join(siDir, `${slug}.svg`));
-}
-
-/** Datos de un logo de marca: path (24×24) y color oficial. */
+/** Carga un SVG de marca desde tools/assets/icons/ o Simple Icons. */
 export function brand(slug) {
+  const customFile = path.join(customDir, `${slug}.svg`);
+  if (fs.existsSync(customFile)) {
+    const svg = fs.readFileSync(customFile, 'utf8');
+    const paths = [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => m[1]);
+    if (paths.length) {
+      return { d: paths.join(' '), hex: CUSTOM_COLORS[slug] || '#F5F6F8' };
+    }
+  }
   const file = path.join(siDir, `${slug}.svg`);
   if (!fs.existsSync(file)) return null;
   const svg = fs.readFileSync(file, 'utf8');
@@ -58,14 +67,16 @@ export function brand(slug) {
   return { d, hex };
 }
 
-/** Color de marca que se lea sobre fondo oscuro (aclara los casi-negros). */
-export function brandOnDark(slug) {
-  const b = brand(slug);
-  if (!b) return '#ffffff';
-  return luminance(b.hex) < 0.12 ? lighten(b.hex, 0.85) : b.hex;
+export function hasBrand(slug) {
+  return !!brand(slug);
 }
 
-/** Logo de marca como <path> de `size` px con esquina superior-izquierda en (x,y). */
+export function brandOnDark(slug) {
+  const b = brand(slug);
+  if (!b) return '#F5F6F8';
+  return luminance(b.hex) < 0.14 ? lighten(b.hex, 0.88) : b.hex;
+}
+
 export function brandIcon(slug, { x = 0, y = 0, size = 24, fill } = {}) {
   const b = brand(slug);
   if (!b) return '';

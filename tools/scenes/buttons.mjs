@@ -1,40 +1,68 @@
-// Botones tipo etiqueta de papel con sombra dura. Cada uno es un SVG aparte (para poder enlazarlo).
+// Botones Obsidian & Crimson estilo maxitodev.com con iconos oficiales vectoriales.
 
 import { Doc } from '../lib/svg.mjs';
 import { C } from '../lib/theme.mjs';
-import { lucide } from '../lib/icons.mjs';
+import { brandIcon, lucide } from '../lib/icons.mjs';
 import { r } from '../lib/util.mjs';
 
-const H = 62;
-const SH = 7;
+const H = 54;
 
-export function button({ F, label, icon, bg, fg, shadow, desc }) {
-  const size = 23;
+export function button({ F, label, icon, variant = 'dark', desc }) {
+  const size = 19;
   const tw = F.bold.measure(label, size);
-  const iconS = 26;
-  const w = Math.ceil(26 + iconS + 12 + tw + 30);
-  const doc = new Doc({ w: w + SH, h: H + SH, title: label, desc });
-  let b = `<rect x="${SH}" y="${SH}" width="${w}" height="${H}" rx="${H / 2}" fill="${shadow}"/>`;
-  b += `<rect x=".75" y=".75" width="${w - 1.5}" height="${H - 1.5}" rx="${(H - 1.5) / 2}" fill="${bg}" stroke="${C.tinta}" stroke-width="1.5"/>`;
-  const iy = (H - iconS) / 2;
-  if (icon.lucide) b += lucide(icon.lucide, { x: 26, y: iy, size: iconS, color: fg, sw: 2.2 });
-  if (icon.mono) {
-    // Monograma (para marcas sin icono libre): cuadrado redondeado con letras
-    b += `<rect x="26" y="${r(iy)}" width="${iconS}" height="${iconS}" rx="6" fill="${fg}"/>`;
-    b += doc.text(F.bold, icon.mono, { x: 26 + iconS / 2, y: iy + iconS / 2 + 7.5, size: 20, fill: bg, anchor: 'middle' }).svg;
+  const iconS = 20;
+  const arrowW = variant === 'primary' ? 22 : 0;
+  const padL = 22;
+  const padR = variant === 'primary' ? 20 : 24;
+  const w = Math.ceil(padL + iconS + 11 + tw + arrowW + padR);
+
+  const doc = new Doc({ w, h: H, title: label, desc });
+  const isPrimary = variant === 'primary';
+  const bg = isPrimary ? C.crimson : C.elevated;
+  const stroke = isPrimary ? C.crimsonBright : C.border;
+  const fg = C.white;
+
+  if (isPrimary) {
+    doc.def(
+      `<linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">` +
+        `<stop offset="0" stop-color="${C.crimsonBright}"/>` +
+        `<stop offset=".45" stop-color="${C.crimson}"/>` +
+        `<stop offset="1" stop-color="#B91322"/>` +
+        `</linearGradient>`,
+    );
   }
-  b += doc.text(F.bold, label, { x: 26 + iconS + 12, y: H / 2 + F.bold.capHeight(size) / 2, size, fill: fg }).svg;
+
+  let b = `<rect x=".75" y=".75" width="${w - 1.5}" height="${H - 1.5}" rx="14" fill="${isPrimary ? 'url(#pg)' : bg}" stroke="${stroke}" stroke-width="1.5"/>`;
+  const iy = (H - iconS) / 2;
+
+  if (icon.brand) {
+    b += brandIcon(icon.brand, { x: padL, y: iy, size: iconS, fill: icon.color });
+  } else if (icon.lucide) {
+    b += lucide(icon.lucide, { x: padL, y: iy, size: iconS, color: icon.color || fg, sw: 2.2 });
+  }
+
+  const tx = padL + iconS + 11;
+  b += doc.text(F.bold, label, { x: tx, y: H / 2 + F.bold.capHeight(size) / 2 + 1, size, fill: fg }).svg;
+
+  if (isPrimary) {
+    b += lucide('arrow-up-right', { x: r(tx + tw + 7), y: (H - 18) / 2, size: 18, color: fg, sw: 2.4 });
+  }
+
   doc.add(b);
   return doc.render();
 }
 
 export const BUTTONS = (F, P) => ({
   'btn-portafolio.svg': () =>
-    button({ F, label: 'Ver portafolio', icon: { lucide: 'globe' }, bg: C.chile, fg: C.cal, shadow: C.cempasuchil, desc: P.site }),
+    button({ F, label: 'Ver maxitodev.com', icon: { lucide: 'globe', color: C.white }, variant: 'primary', desc: P.site }),
   'btn-proyecto.svg': () =>
-    button({ F, label: 'Cuéntame tu proyecto', icon: { lucide: 'message-circle-heart' }, bg: C.chile, fg: C.cal, shadow: C.cempasuchil, desc: P.contactUrl }),
+    button({ F, label: 'Solicitar cotización escrita', icon: { lucide: 'sparkles', color: C.white }, variant: 'primary', desc: P.contactUrl }),
+  'btn-whatsapp.svg': () =>
+    button({ F, label: 'WhatsApp', icon: { brand: 'whatsapp', color: C.whatsapp }, variant: 'dark', desc: P.whatsapp }),
+  'btn-fiverr.svg': () =>
+    button({ F, label: 'Fiverr 5.0', icon: { brand: 'fiverr', color: C.fiverr }, variant: 'dark', desc: P.fiverr }),
   'btn-linkedin.svg': () =>
-    button({ F, label: 'Conectar en LinkedIn', icon: { mono: 'in' }, bg: C.cal, fg: C.tinta, shadow: C.rosa, desc: P.linkedin }),
+    button({ F, label: 'LinkedIn', icon: { brand: 'linkedin', color: C.linkedin }, variant: 'dark', desc: P.linkedin }),
   'btn-email.svg': () =>
-    button({ F, label: 'Escribirme un correo', icon: { lucide: 'mail' }, bg: C.cal, fg: C.tinta, shadow: C.turquesa, desc: P.email }),
+    button({ F, label: 'Email', icon: { lucide: 'mail', color: C.crimsonBright }, variant: 'dark', desc: P.email }),
 });

@@ -1,92 +1,111 @@
-// "Qué hago": un bloque principal (IA y automatización, con mini conversación animada)
-// y tres bloques secundarios. El tamaño del bloque comunica prioridad.
+// "Qué construyo": cuadrícula Bento 2×2 Obsidian & Crimson idéntica a los 4 servicios de maxitodev.com,
+// incluyendo la conversación animada de Agente IA / WhatsApp en el bloque 02.
 
 import { Doc, REDUCED_MOTION } from '../lib/svg.mjs';
 import { C } from '../lib/theme.mjs';
 import { lucide } from '../lib/icons.mjs';
-import { tile } from '../lib/papel.mjs';
 import { chipRow, paragraph } from '../lib/ui.mjs';
 import { r, wrap } from '../lib/util.mjs';
 
 const W = 1000;
-const H = 640;
+const GAP = 16;
+const CW = (W - GAP) / 2;
+const CH = 264;
+const H = CH * 2 + GAP;
 
 export function services({ F, S }) {
   const doc = new Doc({
     w: W,
     h: H,
-    title: 'Qué hago',
-    desc: [S.main.title + ': ' + S.main.text, ...S.items.map((i) => i.title + ': ' + i.text)].join(' '),
+    title: 'Servicios — Qué construyo',
+    desc: S.map((it) => `${it.num} ${it.title}: ${it.text}`).join(' '),
   });
+
   doc.css(
-    `.b1{animation:b1 10s infinite}` +
-      `@keyframes b1{0%,4%{opacity:0;transform:translateY(12px)}9%,86%{opacity:1;transform:none}93%,100%{opacity:0}}` +
-      `.b2{animation:b2 10s infinite}` +
-      `@keyframes b2{0%,28%{opacity:0;transform:translateY(12px)}33%,86%{opacity:1;transform:none}93%,100%{opacity:0}}` +
-      `.ty{opacity:0;animation:ty 10s infinite}` +
+    `.b1{animation:b1 9s -3.6s infinite}` +
+      `@keyframes b1{0%,4%{opacity:0;transform:translateY(8px)}10%,86%{opacity:1;transform:none}93%,100%{opacity:0}}` +
+      `.b2{animation:b2 9s -3.6s infinite}` +
+      `@keyframes b2{0%,28%{opacity:0;transform:translateY(8px)}34%,86%{opacity:1;transform:none}93%,100%{opacity:0}}` +
+      `.ty{opacity:0;animation:ty 9s -3.6s infinite}` +
       `@keyframes ty{0%,14%{opacity:0}16%,27%{opacity:1}29%,100%{opacity:0}}` +
       `.dt{animation:dt .9s ease-in-out infinite}` +
-      `@keyframes dt{0%,100%{transform:translateY(0)}40%{transform:translateY(-7px)}}` +
+      `@keyframes dt{0%,100%{transform:translateY(0)}40%{transform:translateY(-4px)}}` +
       REDUCED_MOTION,
   );
 
   let b = '';
 
-  // ── Bloque principal ────────────────────────────────────────────────────
-  const mw = 548;
-  b += tile({ w: mw, h: H, rad: 26, both: true, fill: C.chile });
-  const px = 40;
-  const innerW = mw - px * 2;
-  b += lucide(S.main.icon, { x: px, y: 52, size: 46, color: C.cempasuchil, sw: 2 });
-  b += doc.text(F.display, S.main.title, { x: px, y: 172, size: 72, fill: C.cal }).svg;
-  const lines = wrap(F.text, S.main.text, 23, innerW);
-  b += paragraph(doc, F.text, lines, { x: px, y: 218, size: 23, lh: 32, fill: C.cal, opacity: 0.94 }).svg;
+  S.forEach((it, idx) => {
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const x = col * (CW + GAP);
+    const y = row * (CH + GAP);
+    const pad = 26;
+    const innerW = CW - pad * 2;
 
-  // conversación de ejemplo
-  const cy = 218 + lines.length * 32 + 22;
-  const bub = (tf, text, { x, y, maxW, fill, fg, tail }) => {
-    const ls = wrap(tf, text, 21, maxW - 36);
-    const tw = Math.max(...ls.map((l) => tf.measure(l, 21)));
-    const w = Math.ceil(tw + 36);
-    const h = ls.length * 28 + 26;
-    const bx = tail === 'right' ? x + (maxW - w) : x;
-    let s = `<rect x="${r(bx)}" y="${r(y)}" width="${w}" height="${h}" rx="20" fill="${fill}"/>`;
-    s +=
-      tail === 'right'
-        ? `<path d="M${r(bx + w - 26)} ${r(y + h - 1)}l22 12-4-18z" fill="${fill}"/>`
-        : `<path d="M${r(bx + 26)} ${r(y + h - 1)}l-22 12 4-18z" fill="${fill}"/>`;
-    ls.forEach((l, i) => {
-      s += doc.text(tf, l, { x: bx + 18, y: y + 31 + i * 28, size: 21, fill: fg }).svg;
-    });
-    return { s, w, h, bx };
-  };
-  const u = bub(F.text, S.chat.user, { x: px, y: cy, maxW: 390, fill: C.cal, fg: C.tinta, tail: 'left' });
-  const botY = cy + u.h + 26;
-  const a = bub(F.text, S.chat.bot, { x: px, y: botY, maxW: innerW, fill: C.tinta, fg: C.cal, tail: 'right' });
-  b += `<g class="b1">${u.s}</g>`;
-  b += `<g class="b2">${a.s}</g>`;
-  // puntos de "escribiendo…" (ocupan el lugar de la respuesta)
-  const dx = px + innerW - 100;
-  b += `<g class="ty"><rect x="${dx}" y="${botY}" width="100" height="52" rx="20" fill="${C.tinta}"/>`;
-  for (let i = 0; i < 3; i++) b += `<circle class="dt" style="animation-delay:${i * 0.15}s" cx="${dx + 28 + i * 22}" cy="${botY + 26}" r="5.5" fill="${C.cal}"/>`;
-  b += `</g>`;
+    b += `<g transform="translate(${r(x)} ${r(y)})">`;
+    // Tarjeta Obsidian
+    b += `<rect x=".75" y=".75" width="${r(CW - 1.5)}" height="${CH - 1.5}" rx="20" fill="${C.elevated}" stroke="${it.featured ? C.crimson : C.border}" stroke-opacity="${it.featured ? '.65' : '1'}" stroke-width="1.5"/>`;
+    // Franja superior de acento carmesí
+    b += `<rect x="24" y="1" width="${it.featured ? 110 : 54}" height="3" rx="1.5" fill="${C.crimson}"/>`;
 
-  // etiquetas de tecnología
-  b += chipRow(doc, F.bold, S.main.tags, { x: px, y: H - 34 - 44, maxW: innerW, size: 17, h: 34, fg: C.cal, stroke: C.cal, sw: 1.8 }).svg;
+    // Fila superior: ícono + pill de plazo + número 01..04
+    b += `<rect x="${pad}" y="22" width="42" height="42" rx="11" fill="${C.crimsonTint}" stroke="${C.crimson}" stroke-opacity=".45" stroke-width="1.2"/>`;
+    b += lucide(it.icon, { x: pad + 10, y: 32, size: 22, color: C.crimsonBright, sw: 2.1 });
 
-  // ── Bloques secundarios ─────────────────────────────────────────────────
-  const gap = 20;
-  const sx = mw + gap;
-  const sw = W - sx;
-  const sh = (H - gap * 2) / 3;
-  S.items.forEach((it, i) => {
-    const y = i * (sh + gap);
-    b += `<g transform="translate(${sx} ${r(y)})">`;
-    b += tile({ w: sw, h: sh, rad: 22, fill: it.color });
-    b += lucide(it.icon, { x: 30, y: 40, size: 40, color: C.tinta, sw: 2 });
-    b += doc.text(F.title, it.title, { x: 30 + 40 + 16, y: 40 + 30, size: 36, fill: C.tinta }).svg;
-    const ls = wrap(F.text, it.text, 20, sw - 60);
-    b += paragraph(doc, F.text, ls, { x: 30, y: 116, size: 20, lh: 26, fill: C.tinta, opacity: 0.92 }).svg;
+    const tw = Math.ceil(F.bold.measure(it.timeline, 12.5) + 20);
+    b += `<rect x="${pad + 54}" y="30" width="${tw}" height="26" rx="8" fill="${C.carbon}" stroke="${C.border}" stroke-width="1"/>`;
+    b += doc.text(F.bold, it.timeline, { x: pad + 64, y: 47.5, size: 12.5, fill: C.titanium }).svg;
+
+    b += doc.text(F.monoBold, it.num, { x: CW - pad, y: 48, size: 16, fill: C.crimsonBright, anchor: 'end' }).svg;
+
+    // Título
+    b += doc.text(F.title, it.title, { x: pad, y: 98, size: 23, fill: C.white }).svg;
+
+    if (it.chat) {
+      // Descripción compacta (2 líneas) + mini chat WhatsApp/IA animado
+      const ls = wrap(F.text, it.text, 14.5, innerW);
+      b += paragraph(doc, F.text, ls.slice(0, 2), { x: pad, y: 122, size: 14.5, lh: 20, fill: C.muted }).svg;
+
+      // Mini burbujas animadas (con espacio limpio debajo de la descripción)
+      const cy = 151;
+      const uW = Math.ceil(F.text.measure(it.chat.user, 12.5) + 22);
+      b += `<g class="b1"><rect x="${pad}" y="${cy}" width="${uW}" height="25" rx="9" fill="${C.card}" stroke="${C.border}" stroke-width="1"/>`;
+      b += doc.text(F.text, it.chat.user, { x: pad + 11, y: cy + 16.5, size: 12.5, fill: C.titanium }).svg + `</g>`;
+
+      const aW = Math.ceil(F.bold.measure(it.chat.bot, 12.5) + 22);
+      const ax = CW - pad - aW;
+      const ay = cy + 29;
+      b += `<g class="b2"><rect x="${r(ax)}" y="${ay}" width="${aW}" height="25" rx="9" fill="${C.crimson}"/>`;
+      b += doc.text(F.bold, it.chat.bot, { x: ax + 11, y: ay + 16.5, size: 12.5, fill: C.white }).svg + `</g>`;
+
+      const tx = CW - pad - 54;
+      b += `<g class="ty"><rect x="${r(tx)}" y="${ay}" width="54" height="25" rx="9" fill="${C.crimsonTint}" stroke="${C.crimson}" stroke-opacity=".5" stroke-width="1"/>`;
+      for (let k = 0; k < 3; k++) {
+        b += `<circle class="dt" style="animation-delay:${k * 0.14}s" cx="${r(tx + 15 + k * 12)}" cy="${ay + 12.5}" r="2.6" fill="${C.crimsonBright}"/>`;
+      }
+      b += `</g>`;
+    } else {
+      const ls = wrap(F.text, it.text, 15.5, innerW);
+      b += paragraph(doc, F.text, ls.slice(0, 4), { x: pad, y: 126, size: 15.5, lh: 23, fill: C.muted }).svg;
+    }
+
+    // Fila de tecnologías oficiales abajo
+    b += `<line x1="${pad}" x2="${CW - pad}" y1="${CH - 54}" y2="${CH - 54}" stroke="${C.borderSoft}" stroke-width="1"/>`;
+    b += chipRow(doc, F.bold, it.tags, {
+      x: pad,
+      y: CH - 42,
+      maxW: innerW,
+      size: 12.5,
+      h: 26,
+      padX: 10,
+      gap: 7,
+      fg: C.titanium,
+      fill: C.card,
+      stroke: C.border,
+      sw: 1,
+    }).svg;
+
     b += `</g>`;
   });
 
@@ -94,35 +113,42 @@ export function services({ F, S }) {
   return doc.render();
 }
 
-export const SERVICES = {
-  main: {
+export const SERVICES = [
+  {
+    num: '01',
+    icon: 'layout-dashboard',
+    title: 'Aplicaciones Web & SaaS con IA',
+    timeline: '2 a 6 semanas',
+    text: 'MVPs, plataformas a medida y dashboards con autenticación, roles, pagos (Stripe, MercadoPago, PayPal) e IA lista en producción.',
+    tags: ['Next.js', 'TypeScript', 'Supabase', 'Stripe', 'OpenAI'],
+  },
+  {
+    num: '02',
     icon: 'bot',
-    title: 'IA y automatización',
-    text: 'Chatbots que atienden a tus clientes, WhatsApp conectado a tu CRM y flujos que trabajan solos.',
-    tags: ['Meta Cloud API', 'n8n', 'Zoho CRM', 'RAG'],
+    title: 'Agentes de IA & Automatización 24/7',
+    timeline: '1 a 3 semanas',
+    featured: true,
+    text: 'Asistentes con tus documentos (RAG), WhatsApp Cloud API, n8n y sincronización directa con Zoho o HubSpot.',
+    chat: {
+      user: '¿Tienen disponibilidad hoy?',
+      bot: 'Sí, te agendo ahora y envío pago.',
+    },
+    tags: ['OpenAI', 'RAG', 'WhatsApp API', 'n8n', 'Zoho CRM'],
   },
-  chat: {
-    user: 'Hola, ¿cuánto cuesta el envío a Guadalajara?',
-    bot: '$99 y llega en 2 días. ¿Te armo el pedido?',
+  {
+    num: '03',
+    icon: 'smartphone',
+    title: 'Apps Móviles Android & iOS',
+    timeline: '4 a 8 semanas',
+    text: 'Experiencias nativas fluidas desde un solo código base con React Native y Expo, login seguro, tiempo real y preparación para tiendas.',
+    tags: ['React Native', 'Expo', 'TypeScript', 'Supabase'],
   },
-  items: [
-    {
-      icon: 'shopping-cart',
-      title: 'Tiendas que cobran',
-      text: 'Carrito, inventario y cobros con Stripe, PayPal o MercadoPago.',
-      color: C.cempasuchil,
-    },
-    {
-      icon: 'layout-dashboard',
-      title: 'Apps web rápidas',
-      text: 'Next.js, React y Tailwind: responsivas, con buen SEO y listas para crecer.',
-      color: C.turquesa,
-    },
-    {
-      icon: 'server',
-      title: 'Backend y nube',
-      text: 'APIs con FastAPI o Node, login seguro y despliegue en Vercel o la nube.',
-      color: C.rosa,
-    },
-  ],
-};
+  {
+    num: '04',
+    icon: 'globe',
+    title: 'Sitios Corporativos & Landing Pages',
+    timeline: '1 a 3 semanas',
+    text: 'Diseño a medida (cero plantillas), animaciones fluidas, carga ultrarrápida, Sanity CMS y arquitectura SEO técnica orientada a ventas.',
+    tags: ['Next.js', 'Tailwind CSS', 'GSAP', 'Sanity CMS', 'SEO'],
+  },
+];

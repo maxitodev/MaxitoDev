@@ -1,5 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
-//  CONTENIDO DEL README — edita aquí y corre `npm run build` para regenerar los SVG.
+//  CONTENIDO DEL PERFIL GITHUB — coherente 1:1 con https://maxitodev.com
+//  Edita aquí y corre `cd tools && npm run build` para regenerar los SVG.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const P = {
@@ -9,16 +10,20 @@ export const P = {
   site: 'https://maxitodev.com',
   contactUrl: 'https://maxitodev.com/#contacto',
   linkedin: 'https://www.linkedin.com/in/maxitodev/',
+  fiverr: 'https://www.fiverr.com/maxitodev',
+  whatsapp:
+    'https://wa.me/5215560606915?text=Hola%20Max%2C%20vi%20tu%20perfil%20en%20GitHub%20y%20me%20gustar%C3%ADa%20cotizar%20un%20proyecto.',
   email: 'contacto@maxitodev.com',
-  location: 'Ciudad de México',
-  status: 'Disponible para proyectos',
+  phone: '+52 55 6060 6915',
+  location: 'Remoto Global · MX · ES · US · CA',
+  status: 'Disponible · Proyectos internacionales',
 
-  // Líneas que se "escriben" en el banner (máx. ~34 caracteres para que quepan).
+  // Líneas que se escriben en el Hero (coherentes con los servicios de maxitodev.com).
   roles: [
-    'Chatbots con IA para tu negocio',
-    'WhatsApp automatizado + CRM',
-    'Tiendas en línea que cobran',
-    'Apps web rápidas con Next.js',
-    'APIs seguras y escalables',
+    'Apps Web & SaaS con IA',
+    'Apps Móviles Android & iOS',
+    'Agentes de IA & WhatsApp API',
+    'Sitios Web de Alta Conversión',
+    'Automatización n8n & CRM',
   ],
 };

@@ -1,4 +1,4 @@
-// Stack: carriles de pegatinas que se desplazan (uno por categoría), con desvanecido en los bordes.
+// Stack: 4 carriles Obsidian & Crimson opuestos con logotipos oficiales (1:1 con maxitodev.com).
 
 import { Doc, REDUCED_MOTION } from '../lib/svg.mjs';
 import { C } from '../lib/theme.mjs';
@@ -9,105 +9,110 @@ const W = 1000;
 
 export const LANES = [
   {
-    label: 'Frontend',
-    color: C.turquesa,
+    label: 'Frontend & Móvil',
     items: [
-      ['Next.js', 'nextdotjs'], ['React', 'react'], ['TypeScript', 'typescript'], ['JavaScript', 'javascript'],
-      ['Tailwind CSS', 'tailwindcss'], ['HTML5', 'html5'], ['Vite', 'vite'], ['GSAP', 'gsap'], ['Figma', 'figma'],
+      ['Next.js', 'nextdotjs'], ['React', 'react'], ['React Native', 'react'], ['Expo', 'expo'],
+      ['TypeScript', 'typescript'], ['Tailwind CSS', 'tailwindcss'], ['GSAP', 'gsap'], ['Figma', 'figma'],
     ],
   },
   {
-    label: 'Backend y datos',
-    color: C.cempasuchil,
+    label: 'Backend & Datos',
     items: [
-      ['Python', 'python'], ['FastAPI', 'fastapi'], ['Node.js', 'nodedotjs'], ['Express', 'express'],
-      ['Supabase', 'supabase'], ['PostgreSQL', 'postgresql'], ['MongoDB', 'mongodb'], ['MySQL', 'mysql'],
-      ['JWT', 'jsonwebtokens'], ['Stripe', 'stripe'], ['PayPal', 'paypal'], ['MercadoPago', 'mercadopago'],
+      ['Supabase', 'supabase'], ['PostgreSQL', 'postgresql'], ['Node.js', 'nodedotjs'], ['Express', 'express'],
+      ['Python', 'python'], ['FastAPI', 'fastapi'], ['MongoDB', 'mongodb'], ['MySQL', 'mysql'],
+      ['Sanity CMS', 'sanity'], ['JWT', 'jsonwebtokens'],
     ],
   },
   {
-    label: 'IA y automatización',
-    color: C.rosa,
+    label: 'IA & Automatización',
     items: [
-      ['OpenAI', { lucide: 'sparkles' }], ['LangChain', 'langchain'], ['RAG', { lucide: 'database' }], ['n8n', 'n8n'],
-      ['WhatsApp API', 'whatsapp'], ['Zoho CRM', 'zoho'], ['Meta Cloud API', 'meta'], ['Webhooks', { lucide: 'webhook' }],
+      ['OpenAI', 'openai'], ['Claude', 'claude'], ['LangChain', 'langchain'], ['RAG', { lucide: 'database' }],
+      ['n8n', 'n8n'], ['WhatsApp API', 'whatsapp'], ['Meta Cloud', 'meta'], ['Zoho CRM', 'zoho'],
+      ['Make', 'make'], ['Zapier', 'zapier'],
     ],
   },
   {
-    label: 'Nube y herramientas',
-    color: C.chile,
+    label: 'Pagos & Cloud',
     items: [
-      ['Vercel', 'vercel'], ['Google Cloud', 'googlecloud'], ['AWS', { lucide: 'cloud' }], ['Docker', 'docker'],
-      ['Ubuntu', 'ubuntu'], ['Git', 'git'], ['GitHub', 'github'], ['Postman', 'postman'], ['Claude Code', 'claude'],
+      ['Stripe', 'stripe'], ['MercadoPago', 'mercadopago'], ['PayPal', 'paypal'], ['Vercel', 'vercel'],
+      ['Google Cloud', 'googlecloud'], ['AWS', 'aws'], ['Docker', 'docker'], ['Ubuntu', 'ubuntu'],
+      ['Git', 'git'], ['GitHub', 'github'],
     ],
   },
 ];
 
 export function stack({ F }) {
-  const chipH = 54;
-  const sh = 5; // sombra dura
-  const laneH = chipH + sh;
-  const gapY = 16;
-  const H = LANES.length * laneH + (LANES.length - 1) * gapY + 6;
+  const pad = 18;
+  const chipH = 46;
+  const gapY = 14;
+  const H = pad * 2 + LANES.length * chipH + (LANES.length - 1) * gapY;
+
   const doc = new Doc({
     w: W,
     h: H,
-    title: 'Stack',
+    title: 'Stack probado en producción',
     desc: LANES.map((l) => `${l.label}: ${l.items.map((i) => i[0]).join(', ')}`).join('. '),
   });
 
-  // etiquetas de categoría (fijas)
-  const labelSize = 22;
-  const labelW = Math.max(...LANES.map((l) => F.title.measure(l.label, labelSize))) + 44;
-  const laneX = labelW + 28;
-  const visible = W - laneX;
+  const labelSize = 15.5;
+  const labelW = Math.ceil(Math.max(...LANES.map((l) => F.bold.measure(l.label, labelSize))) + 38);
+  const laneX = pad + labelW + 14;
+  const visible = W - laneX - pad;
 
   let css = REDUCED_MOTION;
   let b = '';
+
+  // Marco Obsidian contenedor (contraste 100% en Light & Dark Mode)
+  b += `<rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="20" fill="${C.carbon}" stroke="${C.border}" stroke-width="1.5"/>`;
+
   doc.def(
-    `<linearGradient id="fade" x1="${laneX}" x2="${W}" gradientUnits="userSpaceOnUse">` +
+    `<linearGradient id="fade" x1="${laneX}" x2="${W - pad}" gradientUnits="userSpaceOnUse">` +
       `<stop offset="0" stop-color="#000"/><stop offset=".07" stop-color="#fff"/>` +
-      `<stop offset=".93" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>`,
+      `<stop offset=".93" stop-color="#fff"/><stop offset="1" stop-color="#000"/>` +
+      `</linearGradient>`,
   );
   doc.def(`<mask id="m" maskUnits="userSpaceOnUse" x="${laneX}" y="0" width="${visible}" height="${H}"><rect x="${laneX}" width="${visible}" height="${H}" fill="url(#fade)"/></mask>`);
 
-  const chipSvg = (name, ic, color, x) => {
-    const size = 21;
+  const chipSvg = (name, ic, x) => {
+    const size = 15.5;
     const tw = F.bold.measure(name, size);
-    const w = Math.ceil(10 + 34 + 12 + tw + 20);
-    let s = `<rect x="${r(x + sh)}" y="${sh}" width="${w}" height="${chipH}" rx="${chipH / 2}" fill="${color}"/>`;
-    s += `<rect x="${r(x + 0.75)}" y=".75" width="${w - 1.5}" height="${chipH - 1.5}" rx="${(chipH - 1.5) / 2}" fill="${C.cal}" stroke="${C.tinta}" stroke-width="1.5"/>`;
-    s += `<circle cx="${r(x + 10 + 17)}" cy="${chipH / 2}" r="17" fill="${C.tinta}"/>`;
-    if (typeof ic === 'string' && brand(ic)) s += brandIcon(ic, { x: x + 10 + 17 - 10.5, y: chipH / 2 - 10.5, size: 21, fill: brandOnDark(ic) });
-    else if (ic && ic.lucide) s += lucide(ic.lucide, { x: x + 10 + 17 - 10.5, y: chipH / 2 - 10.5, size: 21, color: C.cal, sw: 2.2 });
-    s += doc.text(F.bold, name, { x: x + 10 + 34 + 12, y: chipH / 2 + F.bold.capHeight(size) / 2, size, fill: C.tinta }).svg;
-    return { s, w: w + sh };
+    const w = Math.ceil(12 + 26 + 9 + tw + 16);
+    let s = `<rect x="${r(x + 0.5)}" y=".5" width="${w - 1}" height="${chipH - 1}" rx="12" fill="${C.elevated}" stroke="${C.border}" stroke-width="1.2"/>`;
+    s += `<rect x="${r(x + 8)}" y="10" width="26" height="26" rx="7" fill="${C.card}"/>`;
+    if (typeof ic === 'string' && brand(ic)) {
+      s += brandIcon(ic, { x: x + 13, y: 15, size: 16, fill: brandOnDark(ic) });
+    } else if (ic && ic.lucide) {
+      s += lucide(ic.lucide, { x: x + 13, y: 15, size: 16, color: C.crimsonBright, sw: 2.1 });
+    }
+    s += doc.text(F.bold, name, { x: x + 43, y: chipH / 2 + F.bold.capHeight(size) / 2, size, fill: C.titanium }).svg;
+    return { s, w };
   };
 
   LANES.forEach((lane, li) => {
-    const y = li * (laneH + gapY) + 3;
-    // etiqueta
-    const lw = labelW;
-    b += `<g transform="translate(0 ${y})"><rect x="${sh}" y="${sh}" width="${r(lw)}" height="${chipH}" rx="12" fill="${C.tinta}"/>`;
-    b += `<rect width="${r(lw)}" height="${chipH}" rx="12" fill="${lane.color}"/>`;
-    b += doc.text(F.title, lane.label, { x: 22, y: chipH / 2 + F.title.capHeight(labelSize) / 2, size: labelSize, fill: C.tinta }).svg;
+    const y = pad + li * (chipH + gapY);
+
+    // Etiqueta izquierda fija
+    b += `<g transform="translate(${pad} ${y})">`;
+    b += `<rect x=".5" y=".5" width="${labelW - 1}" height="${chipH - 1}" rx="12" fill="${C.crimsonTint}" stroke="${C.crimson}" stroke-opacity=".45" stroke-width="1.2"/>`;
+    b += `<rect x="1" y="10" width="3.5" height="${chipH - 20}" rx="1.75" fill="${C.crimsonBright}"/>`;
+    b += doc.text(F.bold, lane.label, { x: 16, y: chipH / 2 + F.bold.capHeight(labelSize) / 2, size: labelSize, fill: C.white }).svg;
     b += `</g>`;
 
-    // carril
-    const gap = 16;
+    // Carril animado opuesto (izq / der)
+    const gap = 10;
     let x = 0;
     let row = '';
     for (const [name, ic] of lane.items) {
-      const c = chipSvg(name, ic, lane.color, x);
+      const c = chipSvg(name, ic, x);
       row += c.s;
       x += c.w + gap;
     }
     const gw = Math.ceil(x);
-    const copies = Math.max(2, Math.ceil((visible + gw) / gw) + 0);
+    const copies = Math.max(2, Math.ceil((visible + gw) / gw));
     let all = '';
     for (let k = 0; k < copies; k++) all += `<g transform="translate(${k * gw} 0)">${row}</g>`;
     const dir = li % 2 === 0 ? 'l' : 'r';
-    const dur = Math.round(gw / 38);
+    const dur = Math.max(20, Math.round(gw / 34));
     css +=
       `.m${li}{animation:m${li} ${dur}s linear infinite}` +
       `@keyframes m${li}{from{transform:translateX(${dir === 'l' ? 0 : -gw}px)}to{transform:translateX(${dir === 'l' ? -gw : 0}px)}}`;

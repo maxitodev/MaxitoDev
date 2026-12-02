@@ -1,141 +1,246 @@
-// Tarjetas de proyecto: papel crema con sombra dura, ilustración plana arriba y datos reales abajo.
-// Los textos salen de lo que cada sitio dice de sí mismo (revisado en octubre de 2026).
+// Tarjetas de los 7 proyectos reales en producción con capturas reales embebidas
+// y estética de browser chrome Obsidian & Crimson idéntica a https://maxitodev.com.
 
-import { Doc, REDUCED_MOTION } from '../lib/svg.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Doc } from '../lib/svg.mjs';
 import { C } from '../lib/theme.mjs';
 import { lucide } from '../lib/icons.mjs';
 import { chipRow, paragraph } from '../lib/ui.mjs';
-import { wrap, darken } from '../lib/util.mjs';
+import { r, wrap } from '../lib/util.mjs';
 
-const W = 500;
-const SH = 10; // sombra dura
-const ART = 160; // alto de la ilustración
-const PAD = 30;
-const BODY = 20; // tamaño del texto
-const LH = 27;
-const CHIP_H = 32;
-const w = W - SH;
-const H = ART + 242 + SH; // mismo alto en las cuatro tarjetas
-const h = H - SH;
+const assetsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets');
 
 export function projectCard({ F, p }) {
+  if (p.wide) return wideProjectCard({ F, p });
+
+  const W = 490;
+  const CHROME = 36;
+  const SHOT_H = 218;
+  const TOP = CHROME + SHOT_H;
+  const H = 434;
+  const PAD = 22;
+
   const doc = new Doc({ w: W, h: H, title: p.name, desc: `${p.text} ${p.url}` });
-  doc.css(
-    `.eq{transform-box:fill-box;transform-origin:50% 100%;animation:eq 1.5s ease-in-out infinite alternate}` +
-      `@keyframes eq{from{transform:scaleY(.38)}to{transform:scaleY(1)}}` +
-      REDUCED_MOTION,
-  );
-  doc.def(`<clipPath id="art"><path d="M0 ${ART}V22A22 22 0 0 1 22 0H${w - 22}A22 22 0 0 1 ${w} 22V${ART}Z"/></clipPath>`);
+  const shotB64 = fs.readFileSync(path.join(assetsDir, p.thumb)).toString('base64');
+
+  doc.def(`<clipPath id="clipShot"><rect x="1" y="${CHROME}" width="${W - 2}" height="${SHOT_H}"/></clipPath>`);
   doc.def(
-    `<pattern id="ht" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">` +
-      `<circle cx="5" cy="5" r="2" fill="${darken(p.color, 0.35)}" fill-opacity=".45"/></pattern>`,
+    `<linearGradient id="shotFade" x1="0" y1="0" x2="0" y2="1">` +
+      `<stop offset="0" stop-color="${C.elevated}" stop-opacity="0"/>` +
+      `<stop offset=".8" stop-color="${C.elevated}" stop-opacity="0"/>` +
+      `<stop offset="1" stop-color="${C.elevated}" stop-opacity=".95"/>` +
+      `</linearGradient>`,
   );
 
-  let b = `<rect x="${SH}" y="${SH}" width="${w}" height="${h}" rx="22" fill="${p.shadow}"/>`;
-  b += `<rect width="${w}" height="${h}" rx="22" fill="${C.cal}"/>`;
-  b += `<g clip-path="url(#art)"><rect width="${w}" height="${ART}" fill="${p.color}"/><rect width="${w}" height="${ART}" fill="url(#ht)"/>`;
-  b += artFor(p);
-  b += `</g>`;
-  b += `<line x1="22" x2="${w - 22}" y1="${ART}" y2="${ART}" stroke="${C.tinta}" stroke-opacity=".45" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 9"/>`;
-  b += `<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="21" fill="none" stroke="${C.tinta}" stroke-width="2"/>`;
+  let b = '';
+  // Base tarjeta Obsidian
+  b += `<rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="20" fill="${C.elevated}" stroke="${C.border}" stroke-width="1.5"/>`;
 
-  // botón-pegatina que cruza el borde entre ilustración y papel (indica que la tarjeta abre el sitio)
-  const bx = w - PAD - 26;
-  b += `<circle cx="${bx}" cy="${ART}" r="31" fill="${C.cal}"/><circle cx="${bx}" cy="${ART}" r="26" fill="${C.tinta}"/>`;
-  b += lucide('arrow-up-right', { x: bx - 14, y: ART - 14, size: 28, color: C.cal, sw: 2.4 });
+  // Browser chrome superior (idéntico al stage de maxitodev.com)
+  b += `<path d="M1 ${CHROME}V20A19 19 0 0 1 20 1H${W - 20}A19 19 0 0 1 ${W - 1} 20V${CHROME}Z" fill="${C.carbon}"/>`;
+  b += `<circle cx="20" cy="${CHROME / 2}" r="4.5" fill="${C.crimson}"/>`;
+  b += `<circle cx="35" cy="${CHROME / 2}" r="4.5" fill="#3A3F52"/>`;
+  b += `<circle cx="50" cy="${CHROME / 2}" r="4.5" fill="#3A3F52"/>`;
 
-  // título + dominio
-  b += doc.text(F.display, p.name, { x: PAD, y: ART + 64, size: 46, fill: C.tinta }).svg;
+  // Pill de dominio en vivo
   const dom = p.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
-  b += doc.text(F.mono, dom, { x: w - PAD, y: ART + 64, size: 17, fill: C.tinta, opacity: 0.72, anchor: 'end' }).svg;
+  const domW = Math.ceil(24 + F.mono.measure(dom, 12.5) + 14);
+  const domX = (W - domW) / 2;
+  b += `<rect x="${r(domX)}" y="7" width="${domW}" height="22" rx="7" fill="${C.void}" stroke="${C.borderSoft}" stroke-width="1"/>`;
+  b += `<circle cx="${r(domX + 12)}" cy="18" r="3.2" fill="${C.emerald}"/>`;
+  b += doc.text(F.mono, dom, { x: domX + 21, y: 22.5, size: 12.5, fill: C.titanium }).svg;
 
-  // descripción (máximo 3 líneas)
-  const lines = wrap(F.text, p.text, BODY, w - PAD * 2);
-  if (lines.length > 3) throw new Error(`${p.name}: la descripción ocupa ${lines.length} líneas`);
-  const para = paragraph(doc, F.text, lines, { x: PAD, y: ART + 108, size: BODY, lh: LH, fill: C.tinta, opacity: 0.92 });
-  b += para.svg;
+  // Badge país a la derecha del chrome
+  b += doc.text(F.mono, p.countryShort, { x: W - 16, y: 22.5, size: 11.5, fill: C.muted, anchor: 'end' }).svg;
 
-  // etiquetas (una sola fila)
-  const ty = ART + 108 + 2 * LH + 22;
-  const row = chipRow(doc, F.bold, p.tags, { x: PAD, y: ty, maxW: w - PAD * 2, size: 16.5, h: CHIP_H, padX: 14, fg: C.tinta, stroke: C.tinta, sw: 1.8 });
-  if (row.h > CHIP_H) throw new Error(`${p.name}: las etiquetas no caben en una fila`);
+  // Captura real del sitio web
+  b += `<g clip-path="url(#clipShot)">`;
+  b += `<rect x="1" y="${CHROME}" width="${W - 2}" height="${SHOT_H}" fill="${C.void}"/>`;
+  b += `<image href="data:image/webp;base64,${shotB64}" x="1" y="${CHROME}" width="${W - 2}" height="${SHOT_H}" preserveAspectRatio="xMidYMin slice"/>`;
+  b += `<rect x="1" y="${CHROME}" width="${W - 2}" height="${SHOT_H}" fill="url(#shotFade)"/>`;
+  b += `</g>`;
+  b += `<line x1="1" x2="${W - 1}" y1="${TOP}" y2="${TOP}" stroke="${C.border}" stroke-width="1"/>`;
+
+  // Botón flotante carmesí ↗
+  const bx = W - PAD - 18;
+  const by = TOP + 34;
+  b += `<circle cx="${bx}" cy="${by}" r="18" fill="${C.crimsonTint}" stroke="${C.crimson}" stroke-opacity=".55" stroke-width="1.3"/>`;
+  b += lucide('arrow-up-right', { x: bx - 9, y: by - 9, size: 18, color: C.crimsonBright, sw: 2.3 });
+
+  // Categoría + Título
+  const catW = Math.ceil(F.bold.measure(p.category, 12) + 18);
+  b += `<rect x="${PAD}" y="${TOP + 14}" width="${catW}" height="22" rx="6" fill="${C.crimsonTint}"/>`;
+  b += doc.text(F.bold, p.category, { x: PAD + 9, y: TOP + 29, size: 12, fill: C.crimsonBright }).svg;
+
+  b += doc.text(F.display, p.name, { x: PAD, y: TOP + 68, size: 29, fill: C.white }).svg;
+
+  // Descripción concisa (2 líneas)
+  const lines = wrap(F.text, p.text, 15.5, W - PAD * 2);
+  b += paragraph(doc, F.text, lines.slice(0, 2), { x: PAD, y: TOP + 94, size: 15.5, lh: 22, fill: C.muted }).svg;
+
+  // Etiquetas de stack (fila única)
+  const row = chipRow(doc, F.bold, p.tags, {
+    x: PAD,
+    y: H - 44,
+    maxW: W - PAD * 2,
+    size: 12.5,
+    h: 26,
+    padX: 11,
+    gap: 8,
+    fg: C.titanium,
+    fill: C.card,
+    stroke: C.border,
+    sw: 1,
+  });
   b += row.svg;
 
   doc.add(b);
   return doc.render();
 }
 
-function artFor(p) {
-  let s = '';
-  const cx = w / 2;
-  switch (p.art) {
-    case 'eq': {
-      // ecualizador (salsa / música) + globo (ciudades de todo el mundo)
-      const hs = [58, 92, 124, 76, 108, 64, 96, 52];
-      hs.forEach((hh, i) => {
-        s += `<rect class="eq" style="animation-delay:-${(i * 0.37).toFixed(2)}s;animation-duration:${(1.1 + (i % 4) * 0.22).toFixed(2)}s" x="${34 + i * 30}" y="${ART - 22 - hh}" width="18" height="${hh}" rx="9" fill="${C.cal}"/>`;
-      });
-      s += lucide('globe', { x: w - 168, y: 22, size: 112, color: C.cal, sw: 1.6 });
-      break;
-    }
-    case 'chat':
-      s += lucide('message-circle-heart', { x: 56, y: 22, size: 118, color: C.tinta, sw: 1.7 });
-      s += lucide('calendar-check', { x: w - 190, y: 38, size: 100, color: C.cal, sw: 1.7 });
-      s += `<circle cx="${w - 60}" cy="30" r="7" fill="${C.cal}"/><circle cx="${w - 92}" cy="${ART - 24}" r="5" fill="${C.tinta}"/>`;
-      break;
-    case 'energy':
-      s += lucide('zap', { x: 52, y: 20, size: 120, color: C.tinta, sw: 1.7 });
-      s += lucide('flame', { x: w - 176, y: 22, size: 120, color: C.tinta, sw: 1.7 });
-      s += `<circle cx="${cx}" cy="${ART / 2}" r="6" fill="${C.tinta}"/>`;
-      break;
-    case 'brain':
-      s += lucide('brain-circuit', { x: 54, y: 18, size: 124, color: C.cal, sw: 1.6 });
-      s += lucide('workflow', { x: w - 176, y: 38, size: 100, color: C.cal, sw: 1.7 });
-      s += `<circle cx="${cx + 6}" cy="${ART / 2}" r="6" fill="${C.cal}"/>`;
-      break;
-  }
-  return s;
+/** Tarjeta horizontal ancho completo (1000×252) para cerrar los 7 proyectos sin huecos huérfanos. */
+function wideProjectCard({ F, p }) {
+  const W = 1000;
+  const H = 252;
+  const CHROME = 34;
+  const IMG_W = 430;
+  const PAD = 28;
+
+  const doc = new Doc({ w: W, h: H, title: p.name, desc: `${p.text} ${p.url}` });
+  const shotB64 = fs.readFileSync(path.join(assetsDir, p.thumb)).toString('base64');
+
+  doc.def(`<clipPath id="wShot"><rect x="16" y="${16 + CHROME}" width="${IMG_W}" height="${H - 32 - CHROME}" rx="0"/></clipPath>`);
+  doc.def(`<clipPath id="wBrowser"><rect x="16" y="16" width="${IMG_W}" height="${H - 32}" rx="14"/></clipPath>`);
+
+  let b = '';
+  b += `<rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="20" fill="${C.elevated}" stroke="${C.border}" stroke-width="1.5"/>`;
+
+  // Mini navegador izquierdo con captura real
+  b += `<g clip-path="url(#wBrowser)">`;
+  b += `<rect x="16" y="16" width="${IMG_W}" height="${H - 32}" fill="${C.void}"/>`;
+  b += `<rect x="16" y="16" width="${IMG_W}" height="${CHROME}" fill="${C.carbon}"/>`;
+  b += `<circle cx="34" cy="${16 + CHROME / 2}" r="4.2" fill="${C.crimson}"/>`;
+  b += `<circle cx="48" cy="${16 + CHROME / 2}" r="4.2" fill="#3A3F52"/>`;
+  b += `<circle cx="62" cy="${16 + CHROME / 2}" r="4.2" fill="#3A3F52"/>`;
+  const dom = p.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const domW = Math.ceil(22 + F.mono.measure(dom, 12) + 14);
+  const domX = 16 + (IMG_W - domW) / 2;
+  b += `<rect x="${r(domX)}" y="22" width="${domW}" height="22" rx="7" fill="${C.void}" stroke="${C.borderSoft}" stroke-width="1"/>`;
+  b += `<circle cx="${r(domX + 11)}" cy="33" r="3" fill="${C.emerald}"/>`;
+  b += doc.text(F.mono, dom, { x: domX + 20, y: 37, size: 12, fill: C.titanium }).svg;
+  b += `<image href="data:image/webp;base64,${shotB64}" x="16" y="${16 + CHROME}" width="${IMG_W}" height="${H - 32 - CHROME}" preserveAspectRatio="xMidYMin slice"/>`;
+  b += `</g>`;
+  b += `<rect x="16" y="16" width="${IMG_W}" height="${H - 32}" rx="14" fill="none" stroke="${C.border}" stroke-width="1.2"/>`;
+
+  // Columna derecha editorial
+  const rx = 16 + IMG_W + PAD;
+  const rw = W - rx - PAD;
+
+  const catW = Math.ceil(F.bold.measure(p.category, 12.5) + 20);
+  b += `<rect x="${rx}" y="28" width="${catW}" height="24" rx="7" fill="${C.crimsonTint}"/>`;
+  b += doc.text(F.bold, p.category, { x: rx + 10, y: 44.5, size: 12.5, fill: C.crimsonBright }).svg;
+  b += doc.text(F.mono, `${p.countryShort} · 2026`, { x: rx + catW + 12, y: 44.5, size: 12.5, fill: C.muted }).svg;
+
+  // Botón ↗ arriba a la derecha
+  const bx = W - PAD - 20;
+  const by = 44;
+  b += `<circle cx="${bx}" cy="${by}" r="20" fill="${C.crimsonTint}" stroke="${C.crimson}" stroke-opacity=".55" stroke-width="1.3"/>`;
+  b += lucide('arrow-up-right', { x: bx - 10, y: by - 10, size: 20, color: C.crimsonBright, sw: 2.3 });
+
+  b += doc.text(F.display, p.name, { x: rx, y: 92, size: 34, fill: C.white }).svg;
+  const lines = wrap(F.text, p.text, 16.5, rw);
+  b += paragraph(doc, F.text, lines.slice(0, 3), { x: rx, y: 124, size: 16.5, lh: 24, fill: C.muted }).svg;
+
+  b += chipRow(doc, F.bold, p.tags, {
+    x: rx,
+    y: H - 52,
+    maxW: rw,
+    size: 13,
+    h: 28,
+    padX: 12,
+    gap: 8,
+    fg: C.titanium,
+    fill: C.card,
+    stroke: C.border,
+    sw: 1,
+  }).svg;
+
+  doc.add(b);
+  return doc.render();
 }
 
 export const PROJECTS = [
   {
+    file: 'proj-triaestalvi.svg',
+    thumb: 'proj-triaestalvi.webp',
+    name: 'Tria Estalvi',
+    url: 'https://www.triaestalvi.com',
+    category: 'Plataforma Web',
+    countryShort: 'ES',
+    text: 'Plataforma multiidioma (CA/ES/EN) de análisis de facturas de luz y gas con dashboard de ahorro.',
+    tags: ['Next.js', 'TypeScript', 'Supabase', 'i18n'],
+  },
+  {
     file: 'proj-salzoom.svg',
+    thumb: 'proj-salzoom.webp',
     name: 'SalZOOM 360',
     url: 'https://salzoom.com',
-    text: 'Concierge con IA y datos en vivo: encuentra clases, socials y congresos de salsa en cualquier ciudad.',
-    tags: ['Búsqueda con IA', 'ES / EN', 'Videoteca'],
-    color: C.rosa,
-    shadow: C.cempasuchil,
-    art: 'eq',
+    category: 'IA & Productos',
+    countryShort: 'US · Global',
+    text: 'Concierge global de salsa en tiempo real impulsado por IA, WhatsApp Business API y SEO técnico.',
+    tags: ['Next.js', 'OpenAI', 'WhatsApp API', 'ES/EN'],
   },
   {
     file: 'proj-contiggo.svg',
+    thumb: 'proj-contiggo.webp',
     name: 'Contiggo',
-    url: 'https://contiggo.app',
-    text: 'Terapia en línea con psicólogos verificados: reserva, paga y toma tu sesión por videollamada.',
-    tags: ['Videollamada', 'Reservas', 'Para psicólogos'],
-    color: C.turquesa,
-    shadow: C.rosa,
-    art: 'chat',
+    url: 'https://www.contiggo.app',
+    category: 'Plataforma Web',
+    countryShort: 'MX',
+    text: 'Terapia en línea con psicólogos verificados: filtros por enfoque, agenda, Stripe y videollamada.',
+    tags: ['Next.js', 'Supabase', 'Stripe', 'PostgreSQL'],
   },
   {
-    file: 'proj-triaestalvi.svg',
-    name: 'Tria Estalvi',
-    url: 'https://triaestalvi.com',
-    text: 'Analiza tus facturas de luz y gas, compara tarifas y te ayuda a cambiar de contrato sin llamadas.',
-    tags: ['CA / ES / EN', 'Panel de suministros', 'Alertas'],
-    color: C.cempasuchil,
-    shadow: C.turquesa,
-    art: 'energy',
+    file: 'proj-rilo.svg',
+    thumb: 'proj-rilo.webp',
+    name: 'Rilo',
+    url: 'https://www.riloinc.com',
+    category: 'App Móvil',
+    countryShort: 'Android & iOS',
+    text: 'App móvil nativa para servicios locales con ubicación privada por colonia, Supabase RLS e IA.',
+    tags: ['React Native', 'Expo', 'Supabase', 'OpenAI'],
   },
   {
     file: 'proj-elementio.svg',
-    name: 'elementio',
+    thumb: 'proj-elementio.webp',
+    name: 'Elementio',
     url: 'https://elementio.mx',
-    text: 'Consultora de IA, datos y automatización para empresas de México y Latinoamérica.',
-    tags: ['Casos por industria', 'Metodología', 'Equipo'],
-    color: C.azul,
-    shadow: C.chile,
-    art: 'brain',
+    category: 'Sitio Corporativo',
+    countryShort: 'MX · LATAM',
+    text: 'Sitio corporativo B2B para consultora de IA y automatización con Sanity CMS y alto rendimiento.',
+    tags: ['Next.js', 'TypeScript', 'Sanity CMS', 'SEO'],
+  },
+  {
+    file: 'proj-moduagora.svg',
+    thumb: 'proj-moduagora.webp',
+    name: 'ModuÁgora',
+    url: 'https://www.moduagora.es',
+    category: 'Sitio Corporativo',
+    countryShort: 'ES',
+    text: 'Web editorial a medida de casas modulares de madera en España con flujo de viabilidad de parcela.',
+    tags: ['Next.js', 'React', 'Tailwind CSS', 'SEO'],
+  },
+  {
+    file: 'proj-repasito.svg',
+    thumb: 'proj-repasito.webp',
+    name: 'Repasito',
+    url: 'https://repasito.mx',
+    category: 'IA & Productos',
+    countryShort: 'MX',
+    text: 'Aplicación web educativa de práctica diaria para exámenes de admisión universitaria (UNAM e IPN) con tutor inteligente de IA que explica cada respuesta paso a paso.',
+    tags: ['Next.js', 'TypeScript', 'OpenAI API', 'Supabase', 'Tailwind CSS'],
+    wide: true,
   },
 ];

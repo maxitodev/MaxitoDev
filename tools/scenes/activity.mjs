@@ -1,35 +1,32 @@
-// Actividad: tres cifras en papel picado + calendario de contribuciones con una serpiente que se las come.
-// Los datos vienen de data/activity.json (lo actualiza una GitHub Action cada día).
-// Sin datos reales se dibuja el calendario vacío y las cifras muestran "—".
+// Actividad en GitHub: 3 métricas Obsidian & Crimson + calendario heatmap carmesí
+// con serpiente ciber-titanio animada. 100% compatible con .github/workflows/activity.yml.
 
 import { Doc } from '../lib/svg.mjs';
 import { C } from '../lib/theme.mjs';
-import { tile } from '../lib/papel.mjs';
 import { summarize, layoutWeeks, fmt } from '../lib/activity.mjs';
 import { r } from '../lib/util.mjs';
 
 const W = 1000;
-const LEVEL = ['#8f7a76', '#ffd166', '#ff9f1c', C.chile, C.rosa]; // 0 = vacío (se dibuja con transparencia)
-const EMPTY_OPACITY = 0.22;
+const LEVEL = ['#1E2230', '#4A121C', '#88111C', C.crimson, C.crimsonBright];
+const EMPTY_OPACITY = 0.85;
 
 const T = 34; // segundos por vuelta
-const MOVE = 0.9; // fracción de la vuelta en la que la serpiente avanza
-const BODY = 7; // segmentos detrás de la cabeza
+const MOVE = 0.9;
+const BODY = 7;
 
 export function activity({ F, data }) {
   const placeholder = !!data.placeholder;
   const s = summarize(data.days);
   const { cells, cols, months } = layoutWeeks(s.days);
 
-  // ---- medidas
-  const L = 46; // margen izquierdo (días de la semana)
-  const p = (W - L - 4) / 53; // paso entre celdas
-  const c = +(p - 3.6).toFixed(2); // lado de la celda
-  const tileH = 108;
-  const SH = 6;
-  const monthY = tileH + SH + 50;
-  const Y0 = monthY + 16;
-  const H = Math.ceil(Y0 + 6 * p + c + 50);
+  const PAD = 24;
+  const L = PAD + 36;
+  const p = (W - L - PAD) / 53;
+  const c = +(p - 3.4).toFixed(2);
+  const tileH = 96;
+  const monthY = PAD + tileH + 38;
+  const Y0 = monthY + 14;
+  const H = Math.ceil(Y0 + 6 * p + c + 56);
   const cx = (col) => L + col * p + c / 2;
   const cy = (row) => Y0 + row * p + c / 2;
 
@@ -42,63 +39,70 @@ export function activity({ F, data }) {
       `@media (prefers-reduced-motion:no-preference){.still{display:none}}` +
       `@media (prefers-reduced-motion:reduce){.anim{display:none}}`,
   );
-  doc.def(`<rect id="cell" width="${c}" height="${c}" rx="4"/>`);
+  doc.def(`<rect id="cell" width="${c}" height="${c}" rx="3.5"/>`);
 
   let b = '';
+  // Contenedor Obsidian general (100% legible en GitHub Light y Dark Mode)
+  b += `<rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="20" fill="${C.carbon}" stroke="${C.border}" stroke-width="1.5"/>`;
 
-  // ---- tres cifras
+  // ---- 3 tarjetas métricas Obsidian & Crimson
   const plural = (n, a, bb) => (n === 1 ? a : bb);
   const tiles = [
-    { n: s.total, a: 'contribuciones', b: 'en el último año', color: C.cempasuchil, shadow: C.rosa },
-    { n: s.current, a: plural(s.current, 'día seguido', 'días seguidos'), b: 'racha actual', color: C.rosa, shadow: C.turquesa },
-    { n: s.longest, a: plural(s.longest, 'día seguido', 'días seguidos'), b: 'mejor racha del año', color: C.turquesa, shadow: C.cempasuchil },
+    { n: s.total, a: 'contribuciones', b: 'en el último año', accent: C.crimsonBright },
+    { n: s.current, a: plural(s.current, 'día seguido', 'días seguidos'), b: 'racha actual', accent: C.emerald },
+    { n: s.longest, a: plural(s.longest, 'día seguido', 'días seguidos'), b: 'mejor racha del año', accent: C.crimson },
   ];
-  const tw = 310;
-  const tgap = (W - SH - tw * 3) / 2;
+  const tgap = 16;
+  const tw = (W - PAD * 2 - tgap * 2) / 3;
   tiles.forEach((t, i) => {
-    const x = i * (tw + tgap);
-    b += `<g transform="translate(${r(x + SH)} ${SH})">${tile({ w: tw, h: tileH, rad: 22, both: true, fill: t.shadow })}</g>`;
-    b += `<g transform="translate(${r(x)} 0)">${tile({ w: tw, h: tileH, rad: 22, both: true, fill: t.color })}`;
+    const x = PAD + i * (tw + tgap);
+    b += `<g transform="translate(${r(x)} ${PAD})">`;
+    b += `<rect x=".5" y=".5" width="${r(tw - 1)}" height="${tileH - 1}" rx="16" fill="${C.elevated}" stroke="${C.border}" stroke-width="1.2"/>`;
+    b += `<rect x="20" y="1" width="52" height="3" rx="1.5" fill="${t.accent}"/>`;
     const num = placeholder ? '—' : fmt(t.n);
-    const size = 60;
+    const size = 48;
     const nw = F.display.measure(num, size);
     const mid = tileH / 2;
-    b += doc.text(F.display, num, { x: 28, y: mid + F.display.capHeight(size) / 2, size, fill: C.tinta }).svg;
-    const lx = 28 + nw + 16;
-    b += doc.text(F.bold, t.a, { x: lx, y: mid - 4, size: 19, fill: C.tinta }).svg;
-    b += doc.text(F.bold, t.b, { x: lx, y: mid + 21, size: 19, fill: C.tinta, opacity: 0.78 }).svg;
+    b += doc.text(F.display, num, { x: 22, y: mid + F.display.capHeight(size) / 2 + 1, size, fill: C.white }).svg;
+    const lx = 22 + nw + 16;
+    b += doc.text(F.bold, t.a, { x: lx, y: mid - 4, size: 16, fill: C.titanium }).svg;
+    b += doc.text(F.text, t.b, { x: lx, y: mid + 18, size: 14.5, fill: C.muted }).svg;
     b += `</g>`;
   });
 
-  // ---- etiquetas del calendario
-  for (const m of months) b += doc.text(F.text, m.label, { x: cx(m.col) - c / 2, y: monthY, size: 15, fill: C.cordel }).svg;
+  // ---- etiquetas de meses y días
+  for (const m of months) {
+    b += doc.text(F.text, m.label, { x: cx(m.col) - c / 2, y: monthY, size: 13.5, fill: C.muted }).svg;
+  }
   [[1, 'Lun'], [3, 'Mié'], [5, 'Vie']].forEach(([row, lab]) => {
-    b += doc.text(F.text, lab, { x: 0, y: cy(row) + F.text.capHeight(14) / 2, size: 14, fill: C.cordel }).svg;
+    b += doc.text(F.text, lab, { x: PAD, y: cy(row) + F.text.capHeight(13) / 2, size: 13, fill: C.subtle }).svg;
   });
 
-  // ---- celdas vacías (siempre visibles, debajo de todo)
+  // ---- celdas base
   b += `<g fill="${LEVEL[0]}" fill-opacity="${EMPTY_OPACITY}">`;
   for (const k of cells) b += `<use href="#cell" x="${r(L + k.col * p)}" y="${r(Y0 + k.row * p)}"/>`;
   b += `</g>`;
 
-  // ---- celdas con contribuciones: versión fija y versión que la serpiente se va comiendo
+  // ---- celdas activas
   const active = cells.filter((k) => k.level > 0);
   b += `<g class="still">`;
-  for (const k of active) b += `<rect x="${r(L + k.col * p)}" y="${r(Y0 + k.row * p)}" width="${c}" height="${c}" rx="4" fill="${LEVEL[k.level]}"/>`;
+  for (const k of active) {
+    b += `<rect x="${r(L + k.col * p)}" y="${r(Y0 + k.row * p)}" width="${c}" height="${c}" rx="3.5" fill="${LEVEL[k.level]}"/>`;
+  }
   b += `</g>`;
 
   const steps = cols * 7 - 1;
-  const order = (col, row) => col * 7 + (col % 2 === 0 ? row : 6 - row); // posición en el recorrido en zigzag
+  const order = (col, row) => col * 7 + (col % 2 === 0 ? row : 6 - row);
   const f = (v) => (+v.toFixed(4)).toString();
   b += `<g class="anim">`;
   for (const k of active) {
     const a = (order(k.col, k.row) / steps) * MOVE;
     b +=
-      `<rect x="${r(L + k.col * p)}" y="${r(Y0 + k.row * p)}" width="${c}" height="${c}" rx="4" fill="${LEVEL[k.level]}">` +
+      `<rect x="${r(L + k.col * p)}" y="${r(Y0 + k.row * p)}" width="${c}" height="${c}" rx="3.5" fill="${LEVEL[k.level]}">` +
       `<animate attributeName="opacity" values="1;1;0;0;1;1" keyTimes="0;${f(a)};${f(a + 0.003)};.955;.985;1" dur="${T}s" repeatCount="indefinite"/></rect>`;
   }
 
-  // ---- serpiente
+  // ---- serpiente ciber-titanio & carmesí
   const run = 6 * p;
   let d = 'M0 0';
   for (let j = 0; j < cols; j++) {
@@ -107,7 +111,7 @@ export function activity({ F, data }) {
   }
   doc.def(`<path id="route" d="${d}"/>`);
   const delta = MOVE / steps;
-  const sizes = [21, 17.5, 17, 16.5, 16, 15, 14, 12.5];
+  const sizes = [19, 16, 15.5, 15, 14.5, 13.5, 12.5, 11];
   let snake = '';
   for (let k = BODY; k >= 0; k--) {
     const lag = k * delta;
@@ -123,42 +127,41 @@ export function activity({ F, data }) {
     let shape;
     if (k === 0) {
       shape =
-        `<rect x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" rx="7" fill="${C.turquesa}" stroke="${C.tinta}" stroke-width="1.6"/>` +
-        `<path d="M${sz / 2} 0h6m0 0 4-3.2m-4 3.2 4 3.2" fill="none" stroke="${C.chile}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` +
-        `<circle cx="3.6" cy="-5" r="3" fill="${C.cal}" stroke="${C.tinta}" stroke-width="1"/><circle cx="3.6" cy="5" r="3" fill="${C.cal}" stroke="${C.tinta}" stroke-width="1"/>` +
-        `<circle cx="4.4" cy="-5" r="1.3" fill="${C.tinta}"/><circle cx="4.4" cy="5" r="1.3" fill="${C.tinta}"/>`;
+        `<rect x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" rx="6" fill="${C.white}" stroke="${C.crimson}" stroke-width="1.8"/>` +
+        `<path d="M${sz / 2} 0h5.5m0 0 3.5-2.8m-3.5 2.8 3.5 2.8" fill="none" stroke="${C.crimsonBright}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<circle cx="3" cy="-4.2" r="2.2" fill="${C.crimson}"/><circle cx="3" cy="4.2" r="2.2" fill="${C.crimson}"/>`;
     } else {
       shape =
-        `<rect x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" rx="5.5" fill="${C.turquesa}" stroke="${C.tinta}" stroke-width="1.4"/>` +
-        `<circle r="${(sz * 0.17).toFixed(2)}" fill="${k % 2 ? C.cal : C.cempasuchil}"/>`;
+        `<rect x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" rx="4.5" fill="${k % 2 ? C.white : C.titanium}" stroke="${C.void}" stroke-width="1.2"/>` +
+        `<circle r="${(sz * 0.18).toFixed(2)}" fill="${C.crimsonBright}"/>`;
     }
     snake +=
       `<g>${shape}<animateMotion dur="${T}s" repeatCount="indefinite" rotate="auto" calcMode="linear" ` +
       `keyPoints="${kp.map(f).join(';')}" keyTimes="${kt.map(f).join(';')}"><mpath href="#route"/></animateMotion></g>`;
   }
-  const x0 = cx(0);
-  const y0 = cy(0);
   b +=
-    `<g transform="translate(${r(x0)} ${r(y0)})">${snake}` +
+    `<g transform="translate(${r(cx(0))} ${r(cy(0))})">${snake}` +
     `<animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;.925;.955;.985;1" dur="${T}s" repeatCount="indefinite"/></g>`;
   b += `</g>`;
 
-  // ---- leyenda
-  const ly = Y0 + 6 * p + c + 38;
+  // ---- leyenda inferior
+  const ly = Y0 + 6 * p + c + 34;
+  b += doc.text(F.mono, 'Actualización diaria automática · GitHub Actions', { x: PAD, y: ly, size: 12.5, fill: C.subtle }).svg;
+
   const more = 'Más';
   const less = 'Menos';
-  const mw = F.text.measure(more, 15);
-  const lw = F.text.measure(less, 15);
-  let x = W - mw - 2;
-  b += doc.text(F.text, more, { x, y: ly, size: 15, fill: C.cordel }).svg;
-  x -= 10;
+  const mw = F.text.measure(more, 13.5);
+  const lw = F.text.measure(less, 13.5);
+  let x = W - PAD - mw;
+  b += doc.text(F.text, more, { x, y: ly, size: 13.5, fill: C.muted }).svg;
+  x -= 8;
   for (let lv = 4; lv >= 0; lv--) {
     x -= c;
-    b += `<rect x="${r(x)}" y="${r(ly - c + 2)}" width="${c}" height="${c}" rx="4" fill="${LEVEL[lv]}"${lv === 0 ? ` fill-opacity="${EMPTY_OPACITY}"` : ''}/>`;
+    b += `<rect x="${r(x)}" y="${r(ly - c + 2)}" width="${c}" height="${c}" rx="3.5" fill="${LEVEL[lv]}"${lv === 0 ? ` fill-opacity="${EMPTY_OPACITY}"` : ''}/>`;
     x -= 4;
   }
   x -= 6 + lw;
-  b += doc.text(F.text, less, { x: x + 4, y: ly, size: 15, fill: C.cordel }).svg;
+  b += doc.text(F.text, less, { x: x + 4, y: ly, size: 13.5, fill: C.muted }).svg;
 
   doc.add(b);
   return doc.render();

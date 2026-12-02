@@ -1,41 +1,25 @@
-# Generador de las imágenes del README
+# Generador de assets del perfil de GitHub (MaxitoDev)
 
-Las imágenes de `assets/` se generan con estos scripts. Todo el texto se convierte a trazos con las fuentes de
-`fonts/`, así los SVG se ven igual en GitHub sin depender de fuentes externas.
+Genera todos los SVG vectoriales de `assets/` con la identidad visual oficial de [maxitodev.com](https://maxitodev.com) (**Obsidian Black `#07070A` + Crimson Red `#E11D2E`**), tipografía **Bricolage Grotesque** y **JetBrains Mono** convertida a trazos (`opentype.js`) e iconos oficiales (`simple-icons` + SVGs propios).
 
-## Reconstruir
+## Uso
 
 ```bash
 cd tools
 npm ci
-npm run build              # genera todo en ../assets
-node build.mjs hero        # solo lo que contenga "hero" en el nombre
+npm run build
 ```
 
-## Qué editar
-
-| Archivo | Contenido |
-| --- | --- |
-| `config.mjs` | nombre, enlaces, estado, frases que se escriben en el encabezado |
-| `scenes/services.mjs` | textos de "Qué hago" |
-| `scenes/stack.mjs` | tecnologías de cada carril |
-| `scenes/projects.mjs` | tarjetas de proyectos |
-| `scenes/terminal.mjs` | bloque de código de "Sobre mí" |
-| `lib/theme.mjs` | paleta de colores y fuentes |
-
-## Actividad (la serpiente)
-
-`../.github/workflows/activity.yml` descarga tus contribuciones cada día, regenera `assets/activity.svg` y lo guarda
-en el repo. También corre en cada push que toque `tools/` y desde la pestaña **Actions → Actualizar actividad → Run workflow**.
-
-Para probarlo en tu equipo (usa la página pública de tu perfil si no hay token):
+Para actualizar solo el calendario de contribuciones y la serpiente animada (lo mismo que ejecuta `.github/workflows/activity.yml` cada día):
 
 ```bash
+cd tools
 npm run activity
 ```
 
-## Licencias
+## Estructura
 
-- Bricolage Grotesque y JetBrains Mono: SIL Open Font License (`fonts/OFL-*.txt`).
-- Iconos de interfaz: [Lucide](https://lucide.dev) (ISC). Logos de tecnologías: [Simple Icons](https://simpleicons.org) (CC0);
-  las marcas pertenecen a sus dueños.
+- `config.mjs` — Datos públicos, enlaces y roles dinámicos del Hero.
+- `lib/theme.mjs` — Paleta oficial Obsidian & Crimson + carga de fuentes.
+- `lib/icons.mjs` — Iconos Lucide, Simple Icons y logos oficiales personalizados (`assets/icons/`).
+- `scenes/` — Generadores de cada bloque (`hero`, `stats`, `buttons`, `headers`, `terminal`, `projects`, `services`, `stack`, `activity`, `footer`).

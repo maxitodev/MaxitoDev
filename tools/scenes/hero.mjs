@@ -1,158 +1,211 @@
-// Banner principal: guirnalda de papel picado, nombre con impresión desfasada,
-// línea que se escribe sola y avatar como sticker.
+// Banner principal MaxitoDev — espejo exacto del Hero de https://maxitodev.com:
+// fondo Obsidian (#07070A), retícula tecnológica, haces carmesí animados,
+// emblema MD + MaxitoDev, subtítulo dinámico SMIL y tarjeta de retrato oficial rojo.
 
 import fs from 'node:fs';
 import { Doc, REDUCED_MOTION } from '../lib/svg.mjs';
 import { C } from '../lib/theme.mjs';
-import { lucide } from '../lib/icons.mjs';
-import { flag, quadAt, sparkle } from '../lib/papel.mjs';
-import { r, darken, pick } from '../lib/util.mjs';
+import { brandIcon, lucide } from '../lib/icons.mjs';
+import { r } from '../lib/util.mjs';
 
 const W = 1200;
 const H = 540;
 
-export function hero({ F, P, avatarFile }) {
+const HERO_TECHS = ['nextdotjs', 'react', 'typescript', 'expo', 'supabase', 'openai', 'n8n'];
+
+export function hero({ F, P, portraitFile, mdLogoFile, watermarkFile }) {
   const doc = new Doc({
     w: W,
     h: H,
-    title: `${P.handle}: ${P.fullName}`,
-    desc: `Desarrollador full-stack en ${P.location}. ${P.roles.join('. ')}.`,
+    title: `${P.handle} — ${P.fullName}`,
+    desc: `Desarrollador Full-Stack, Apps Móviles e IA (${P.location}). ${P.roles.join(' · ')}.`,
   });
 
-  const AV = { cx: 978, cy: 332, R: 138 };
-
   // ── Defs ────────────────────────────────────────────────────────────────
-  doc.def(`<clipPath id="clipCard"><rect width="${W}" height="${H}" rx="30"/></clipPath>`);
-  doc.def(`<clipPath id="clipAvatar"><circle cx="${AV.cx}" cy="${AV.cy}" r="${AV.R}"/></clipPath>`);
+  doc.def(`<clipPath id="clipCard"><rect width="${W}" height="${H}" rx="28"/></clipPath>`);
+  doc.def(`<clipPath id="clipPortrait"><rect x="816" y="42" width="336" height="318" rx="18"/></clipPath>`);
   doc.def(
-    `<radialGradient id="glowA" cx="${AV.cx}" cy="${AV.cy}" r="430" gradientUnits="userSpaceOnUse">` +
-      `<stop offset="0" stop-color="${C.cempasuchil}" stop-opacity=".30"/>` +
-      `<stop offset=".45" stop-color="${C.chile}" stop-opacity=".22"/>` +
-      `<stop offset="1" stop-color="${C.chile}" stop-opacity="0"/></radialGradient>`,
+    `<pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">` +
+      `<path d="M44 0H0V44" fill="none" stroke="${C.white}" stroke-opacity=".045" stroke-width="1"/>` +
+      `</pattern>`,
   );
   doc.def(
-    `<radialGradient id="glowB" cx="0" cy="${H}" r="560" gradientUnits="userSpaceOnUse">` +
-      `<stop offset="0" stop-color="${C.rosa}" stop-opacity=".30"/>` +
-      `<stop offset="1" stop-color="${C.rosa}" stop-opacity="0"/></radialGradient>`,
+    `<radialGradient id="glowHero" cx="980" cy="240" r="460" gradientUnits="userSpaceOnUse">` +
+      `<stop offset="0" stop-color="${C.crimson}" stop-opacity=".28"/>` +
+      `<stop offset=".5" stop-color="${C.crimsonDeep}" stop-opacity=".12"/>` +
+      `<stop offset="1" stop-color="${C.void}" stop-opacity="0"/>` +
+      `</radialGradient>`,
   );
   doc.def(
-    `<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">` +
-      `<circle cx="11" cy="11" r="1.1" fill="${C.cal}" fill-opacity=".07"/></pattern>`,
+    `<radialGradient id="glowLeft" cx="140" cy="480" r="420" gradientUnits="userSpaceOnUse">` +
+      `<stop offset="0" stop-color="${C.crimsonBright}" stop-opacity=".16"/>` +
+      `<stop offset="1" stop-color="${C.void}" stop-opacity="0"/>` +
+      `</radialGradient>`,
   );
   doc.def(
-    `<pattern id="halftone" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">` +
-      `<circle cx="4.5" cy="4.5" r="1.9" fill="#7f1313" fill-opacity=".55"/></pattern>`,
+    `<linearGradient id="topBeam" x1="0" x2="1" y1="0" y2="0">` +
+      `<stop offset="0" stop-color="${C.crimson}" stop-opacity="0"/>` +
+      `<stop offset=".5" stop-color="${C.crimsonBright}" stop-opacity="1"/>` +
+      `<stop offset="1" stop-color="${C.crimson}" stop-opacity="0"/>` +
+      `</linearGradient>`,
+  );
+  doc.def(
+    `<linearGradient id="beamDiag" x1="0" y1="0" x2="1" y2="1">` +
+      `<stop offset="0" stop-color="${C.crimson}" stop-opacity="0"/>` +
+      `<stop offset=".5" stop-color="${C.crimsonBright}" stop-opacity=".35"/>` +
+      `<stop offset="1" stop-color="${C.crimson}" stop-opacity="0"/>` +
+      `</linearGradient>`,
+  );
+  doc.def(
+    `<linearGradient id="portraitFade" x1="0" y1="0" x2="0" y2="1">` +
+      `<stop offset="0" stop-color="${C.elevated}" stop-opacity="0"/>` +
+      `<stop offset=".68" stop-color="${C.elevated}" stop-opacity="0"/>` +
+      `<stop offset="1" stop-color="${C.elevated}" stop-opacity="1"/>` +
+      `</linearGradient>`,
   );
 
   doc.css(
-    `.sw{animation:sw var(--d) ease-in-out var(--l) infinite alternate}` +
-      `@keyframes sw{from{transform:rotate(-2.8deg)}to{transform:rotate(2.8deg)}}` +
-      `.tw{transform-box:fill-box;transform-origin:center;animation:tw 3.2s ease-in-out var(--l) infinite}` +
-      `@keyframes tw{0%,100%{transform:scale(.55) rotate(0);opacity:.55}50%{transform:scale(1) rotate(45deg);opacity:1}}` +
-      `.ping{transform-box:fill-box;transform-origin:center;animation:ping 2.2s ease-out infinite}` +
-      `@keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.8);opacity:0}}` +
-      `.in{animation:in .9s cubic-bezier(.2,.8,.2,1) both}` +
-      `@keyframes in{from{opacity:0;transform:translateY(14px)}}` +
+    `.ping{transform-box:fill-box;transform-origin:center;animation:ping 2.2s ease-out infinite}` +
+      `@keyframes ping{0%{transform:scale(1);opacity:.85}100%{transform:scale(2.8);opacity:0}}` +
+      `.beamA{animation:bA 9s ease-in-out infinite alternate}` +
+      `@keyframes bA{from{transform:translateX(-24px);opacity:.45}to{transform:translateX(36px);opacity:.95}}` +
+      `.beamB{animation:bB 12s ease-in-out infinite alternate}` +
+      `@keyframes bB{from{transform:translateX(30px);opacity:.35}to{transform:translateX(-28px);opacity:.8}}` +
+      `.pulseLine{stroke-dasharray:80 760;animation:pL 5.5s linear infinite}` +
+      `@keyframes pL{from{stroke-dashoffset:840}to{stroke-dashoffset:0}}` +
       REDUCED_MOTION,
   );
 
-  // ── Fondo ───────────────────────────────────────────────────────────────
+  const portraitB64 = fs.readFileSync(portraitFile).toString('base64');
+  const mdLogoB64 = fs.readFileSync(mdLogoFile).toString('base64');
+  const watermarkB64 = fs.readFileSync(watermarkFile).toString('base64');
+
   let b = `<g clip-path="url(#clipCard)">`;
-  b += `<rect width="${W}" height="${H}" fill="${C.vino}"/>`;
-  b += `<rect width="${W}" height="${H}" fill="url(#glowB)"/>`;
-  b += `<rect width="${W}" height="${H}" fill="url(#glowA)"/>`;
-  b += `<rect width="${W}" height="${H}" fill="url(#dots)"/>`;
 
-  // ── Guirnalda de papel picado ───────────────────────────────────────────
-  const p0 = [-14, 14];
-  const p1 = [W / 2, 78];
-  const p2 = [W + 14, 14];
-  b += `<path d="M${p0} Q${p1} ${p2}" fill="none" stroke="${C.cal}" stroke-opacity=".5" stroke-width="2.2"/>`;
-  const N = 15;
-  const colors = [C.chile, C.cempasuchil, C.rosa, C.cal, C.turquesa];
-  for (let i = 0; i < N; i++) {
-    const t = (i + 0.5) / N;
-    const pt = quadAt(p0, p1, p2, t);
-    const fill = pick(colors, i * 2);
-    const style = i % 3;
-    const rot = ((pt.angle * 180) / Math.PI) * 0.45;
-    const dur = (4.6 + ((i * 37) % 9) / 6).toFixed(1);
-    const lag = -((i * 53) % 40) / 10;
-    b +=
-      `<g transform="translate(${r(pt.x)} ${r(pt.y)}) rotate(${r(rot, 1)})">` +
-      `<g class="sw" style="--d:${dur}s;--l:${lag}s">` +
-      flag({ w: 68, h: 100, style, fill, fold: darken(fill, 0.28) }) +
-      `</g></g>`;
-  }
+  // ── Fondo Obsidian + Grid + Crimson Beams ───────────────────────────────
+  b += `<rect width="${W}" height="${H}" fill="${C.void}"/>`;
+  b += `<rect width="${W}" height="${H}" fill="url(#grid)"/>`;
+  b += `<rect width="${W}" height="${H}" fill="url(#glowHero)"/>`;
+  b += `<rect width="${W}" height="${H}" fill="url(#glowLeft)"/>`;
 
-  // ── Nombre: impresión con registro desfasado ────────────────────────────
-  const nameSize = 204;
-  const nameX = 62;
-  const nameY = 346;
-  const nm = doc.text(F.display, P.handle, { x: nameX, y: nameY, size: nameSize, attrs: 'id="nm"' });
-  doc.def(nm.svg);
-  b += `<use href="#nm" x="13" y="13" fill="${C.rosa}"/>`;
-  b += `<use href="#nm" x="6.5" y="6.5" fill="${C.cempasuchil}"/>`;
-  b += `<use href="#nm" fill="${C.cal}"/>`;
+  // Haces carmesí diagonales animados (estilo CrimsonBeamsCanvas de maxitodev.com)
+  b += `<g class="beamA"><polygon points="120,0 245,0 65,540 -60,540" fill="url(#beamDiag)" opacity=".32"/></g>`;
+  b += `<g class="beamB"><polygon points="540,0 690,0 470,540 320,540" fill="url(#beamDiag)" opacity=".24"/></g>`;
+  b += `<path class="pulseLine" d="M0 132H1200" stroke="${C.crimsonBright}" stroke-width="1.5" stroke-opacity=".65" fill="none"/>`;
+  b += `<path class="pulseLine" style="animation-delay:-2.7s" d="M0 396H1200" stroke="${C.crimson}" stroke-width="1.2" stroke-opacity=".55" fill="none"/>`;
 
-  // ── Línea que se escribe ────────────────────────────────────────────────
-  b += typed(doc, F.title, P.roles, { x: 104, y: 424, size: 44, fill: C.cal });
-  b += `<path d="M66 396l17 15-17 15" fill="none" stroke="${C.chileHot}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // Marca de agua MD </> sutil en el fondo
+  b += `<image href="data:image/webp;base64,${watermarkB64}" x="520" y="155" width="380" height="201" opacity=".06"/>`;
 
-  // ── Chips de estado ─────────────────────────────────────────────────────
-  const chipY = 458;
-  const chipH = 46;
-  const t1 = doc.text(F.bold, P.status, { x: 0, y: 0, size: 20 });
-  const chip1W = 48 + t1.width + 24;
-  b += `<g class="in" style="animation-delay:.5s">`;
-  b += `<rect x="66" y="${chipY}" width="${r(chip1W)}" height="${chipH}" rx="${chipH / 2}" fill="${C.cal}"/>`;
-  b += `<circle class="ping" cx="90" cy="${chipY + chipH / 2}" r="6.5" fill="${C.turquesa}"/>`;
-  b += `<circle cx="90" cy="${chipY + chipH / 2}" r="6.5" fill="${C.turquesa}"/>`;
-  b += doc.text(F.bold, P.status, { x: 114, y: chipY + chipH / 2 + 7, size: 20, fill: C.tinta }).svg;
-  const c2x = 66 + chip1W + 14;
-  const t2 = doc.text(F.bold, P.location, { x: 0, y: 0, size: 20 });
-  const chip2W = 20 + 24 + 10 + t2.width + 24;
-  b += `<rect x="${r(c2x)}" y="${chipY}" width="${r(chip2W)}" height="${chipH}" rx="${chipH / 2}" fill="none" stroke="${C.cal}" stroke-opacity=".5" stroke-width="2"/>`;
-  b += lucide('map-pin', { x: c2x + 20, y: chipY + chipH / 2 - 12, size: 24, color: C.cempasuchil, sw: 2.2 });
-  b += doc.text(F.bold, P.location, { x: c2x + 20 + 24 + 10, y: chipY + chipH / 2 + 7, size: 20, fill: C.cal }).svg;
+  // Haz superior carmesí
+  b += `<rect x="120" y="0" width="960" height="3" fill="url(#topBeam)"/>`;
+
+  // ── Columna Izquierda Editorial ─────────────────────────────────────────
+  const lx = 56;
+
+  // Status pill con pulso carmesí
+  const statusText = P.status;
+  const stW = Math.ceil(44 + F.bold.measure(statusText, 16) + 22);
+  b += `<rect x="${lx}" y="44" width="${stW}" height="38" rx="19" fill="${C.elevated}" stroke="${C.border}" stroke-width="1.3"/>`;
+  b += `<circle class="ping" cx="${lx + 22}" cy="63" r="5" fill="${C.crimson}"/>`;
+  b += `<circle cx="${lx + 22}" cy="63" r="4.5" fill="${C.crimsonBright}"/>`;
+  b += doc.text(F.bold, statusText, { x: lx + 38, y: 63 + F.bold.capHeight(16) / 2, size: 16, fill: C.titanium }).svg;
+
+  // Emblema oficial MD </> + MaxitoDev (centrado óptico exacto)
+  const logoH = 58;
+  const logoW = Math.round(logoH * (403 / 214));
+  const brandY = 178;
+  b += `<image href="data:image/webp;base64,${mdLogoB64}" x="${lx}" y="${brandY - logoH + 2}" width="${logoW}" height="${logoH}"/>`;
+  const titleX = lx + logoW + 18;
+  const maxitoT = doc.text(F.display, 'Maxito', { x: titleX, y: brandY + 4, size: 84, fill: C.white });
+  b += maxitoT.svg;
+  b += doc.text(F.display, 'Dev', { x: titleX + maxitoT.width + 1, y: brandY + 4, size: 84, fill: C.crimsonBright }).svg;
+
+  // Titular editorial 2 líneas (mismo mensaje que maxitodev.com)
+  b += doc.text(F.title, 'Desarrollo productos web, apps móviles e IA', { x: lx, y: 242, size: 32, fill: C.white }).svg;
+  b += doc.text(F.title, 'listos para vender en producción.', { x: lx, y: 282, size: 32, fill: C.crimsonBright }).svg;
+
+  // Línea animada SMIL (roles de maxitodev.com)
+  b += `<rect x="${lx}" y="314" width="690" height="58" rx="14" fill="${C.carbon}" stroke="${C.border}" stroke-width="1.3"/>`;
+  b += `<path d="M${lx + 20} 335l11 8-11 8" fill="none" stroke="${C.crimsonBright}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  b += typed(doc, F.monoBold, P.roles, { x: lx + 46, y: 351, size: 25, fill: C.white });
+
+  // Subtítulo global (con amplio margen antes de la tarjeta de retrato)
+  b += doc.text(F.text, 'Max Uriel Sánchez Díaz · Remoto internacional (MX · ES · EE. UU. · CA · Global)', {
+    x: lx,
+    y: 410,
+    size: 16.5,
+    fill: C.muted,
+  }).svg;
+
+  // Badges inferiores verificados (Fiverr 5.0★ + Talent Land 2026)
+  const by = 442;
+  const bh = 44;
+  const b1Txt = '5.0 / 5 en Fiverr (Level 1)';
+  const b1W = Math.ceil(46 + F.bold.measure(b1Txt, 15.5) + 20);
+  b += `<rect x="${lx}" y="${by}" width="${b1W}" height="${bh}" rx="12" fill="${C.elevated}" stroke="${C.border}" stroke-width="1.3"/>`;
+  b += brandIcon('fiverr', { x: lx + 15, y: by + 12, size: 20, fill: C.fiverr });
+  b += doc.text(F.bold, b1Txt, { x: lx + 44, y: by + bh / 2 + F.bold.capHeight(15.5) / 2, size: 15.5, fill: C.white }).svg;
+
+  const b2X = lx + b1W + 12;
+  const b2Txt = 'Finalista Talent Land México 2026';
+  const b2W = Math.ceil(44 + F.bold.measure(b2Txt, 15.5) + 20);
+  b += `<rect x="${r(b2X)}" y="${by}" width="${b2W}" height="${bh}" rx="12" fill="${C.elevated}" stroke="${C.crimson}" stroke-opacity=".45" stroke-width="1.3"/>`;
+  b += lucide('award', { x: b2X + 14, y: by + 12, size: 20, color: C.crimsonBright, sw: 2.2 });
+  b += doc.text(F.bold, b2Txt, { x: b2X + 42, y: by + bh / 2 + F.bold.capHeight(15.5) / 2, size: 15.5, fill: C.titanium }).svg;
+
+  // ── Columna Derecha: Tarjeta de Retrato Oficial (espejo de maxitodev.com) ─
+  const px = 816;
+  const py = 42;
+  const pw = 336;
+  const ph = 456;
+
+  // Resplandor exterior carmesí
+  b += `<rect x="${px - 2}" y="${py - 2}" width="${pw + 4}" height="${ph + 4}" rx="24" fill="none" stroke="${C.crimson}" stroke-opacity=".35" stroke-width="2"/>`;
+  b += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="22" fill="${C.elevated}" stroke="${C.border}" stroke-width="1.5"/>`;
+
+  // Foto oficial con fondo rojo MD (clip superior)
+  b += `<g clip-path="url(#clipPortrait)">`;
+  b += `<rect x="${px}" y="${py}" width="${pw}" height="318" fill="${C.crimson}"/>`;
+  b += `<image href="data:image/webp;base64,${portraitB64}" x="${px}" y="${py - 4}" width="${pw}" height="${pw}" preserveAspectRatio="xMidYMin slice"/>`;
+  b += `<rect x="${px}" y="${py}" width="${pw}" height="318" fill="url(#portraitFade)"/>`;
   b += `</g>`;
 
-  // ── Avatar tipo sticker ─────────────────────────────────────────────────
-  const avData = fs.readFileSync(avatarFile).toString('base64');
-  const imgS = AV.R * 2.08;
-  b += `<g class="in" style="animation-delay:.25s">`;
-  b += `<circle cx="${AV.cx + 13}" cy="${AV.cy + 13}" r="${AV.R + 3}" fill="${C.cempasuchil}"/>`;
-  b += `<circle cx="${AV.cx}" cy="${AV.cy}" r="${AV.R}" fill="${C.chile}"/>`;
-  b += `<circle cx="${AV.cx}" cy="${AV.cy}" r="${AV.R}" fill="url(#halftone)"/>`;
-  b += `<image href="data:image/webp;base64,${avData}" x="${r(AV.cx - imgS / 2)}" y="${r(AV.cy - imgS / 2 + AV.R * 0.16)}" width="${r(imgS)}" height="${r(imgS)}" clip-path="url(#clipAvatar)"/>`;
-  b += `<circle cx="${AV.cx}" cy="${AV.cy}" r="${AV.R + 3}" fill="none" stroke="${C.cal}" stroke-width="7"/>`;
-  b += `</g>`;
-  const stars = [
-    [AV.cx - AV.R - 26, AV.cy - AV.R * 0.5, 24, C.cempasuchil, -0.4],
-    [AV.cx + AV.R + 6, AV.cy - AV.R * 0.86, 17, C.cal, -1.6],
-    [AV.cx + AV.R * 0.78, AV.cy + AV.R + 26, 13, C.rosa, -2.3],
-  ];
-  for (const [x, y, s, col, lag] of stars) {
-    b += `<path class="tw" style="--l:${lag}s" d="${sparkle(x, y, s)}" fill="${col}"/>`;
-  }
+  // Línea superior carmesí brillante sobre la tarjeta
+  b += `<rect x="${px + 28}" y="${py}" width="${pw - 56}" height="3" rx="1.5" fill="url(#topBeam)"/>`;
 
-  // Borde interior sutil
-  b += `<rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="29.5" fill="none" stroke="${C.cal}" stroke-opacity=".1" stroke-width="1.5"/>`;
+  // Pie de la tarjeta del retrato
+  b += `<line x1="${px + 18}" x2="${px + pw - 18}" y1="364" y2="364" stroke="${C.border}" stroke-width="1"/>`;
+  const pn = doc.text(F.title, 'Max Sánchez · ', { x: px + 20, y: 392, size: 18, fill: C.white });
+  b += pn.svg;
+  b += doc.text(F.title, 'MaxitoDev', { x: px + 20 + pn.width, y: 392, size: 18, fill: C.crimsonBright }).svg;
+  b += doc.text(F.text, 'Full-Stack · Apps Móviles · IA', { x: px + 20, y: 415, size: 13.5, fill: C.muted }).svg;
+
+  // 7 iconos oficiales de stack (igual que la tarjeta del Hero en maxitodev.com)
+  b += `<line x1="${px + 18}" x2="${px + pw - 18}" y1="432" y2="432" stroke="${C.borderSoft}" stroke-width="1"/>`;
+  const iconBox = 34;
+  const iconStep = (pw - 40 - iconBox) / (HERO_TECHS.length - 1);
+  HERO_TECHS.forEach((slug, idx) => {
+    const ix = px + 20 + idx * iconStep;
+    const iy = 446;
+    b += `<rect x="${r(ix)}" y="${iy}" width="${iconBox}" height="${iconBox}" rx="9" fill="${C.card}" stroke="${C.border}" stroke-width="1"/>`;
+    b += brandIcon(slug, { x: ix + 8, y: iy + 8, size: 18 });
+  });
+
+  // Borde perimetral del hero
+  b += `<rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="27.5" fill="none" stroke="${C.border}" stroke-width="1.5"/>`;
   b += `</g>`;
+
   doc.add(b);
   return doc.render();
 }
 
-/**
- * Texto que se escribe y se borra letra por letra (SMIL, funciona dentro de <img> en GitHub).
- * Estado base (sin animación): la primera frase completa.
- */
 function typed(doc, tf, phrases, { x, y, size, fill }) {
-  const dtType = 0.055;
-  const hold = 1.8;
-  const dtErase = 0.028;
+  const dtType = 0.05;
+  const hold = 1.9;
+  const dtErase = 0.025;
   const gap = 0.35;
-  let t = 0.6;
+  let t = 0.5;
   const plan = phrases.map((str) => {
     const { glyphs } = tf.layout(str, { size });
     const n = glyphs.length;
@@ -174,8 +227,7 @@ function typed(doc, tf, phrases, { x, y, size, fill }) {
       y,
       size,
       fill,
-      attrs: '',
-      glyphAttrs: (_gl, i) => `opacity="${pi === 0 ? 1 : 0}"`,
+      glyphAttrs: () => `opacity="${pi === 0 ? 1 : 0}"`,
       glyphKids: (_gl, i) => {
         const on = p.start + i * dtType;
         const off = p.eraseStart + (p.n - 1 - i) * dtErase;
@@ -183,10 +235,8 @@ function typed(doc, tf, phrases, { x, y, size, fill }) {
       },
     });
     out += g.svg;
-    p.layout = g;
   });
 
-  // Cursor: sigue el borde derecho del texto visible.
   const ev = [[0, 0]];
   plan.forEach((p) => {
     const endX = (i) => (i < 0 ? 0 : (p.glyphs[i].x + p.glyphs[i].adv) * s);
@@ -205,10 +255,10 @@ function typed(doc, tf, phrases, { x, y, size, fill }) {
     }
   }
   times[0] = 0;
-  const curH = size * 0.78;
+  const curH = size * 0.88;
   const staticX = x + (plan[0].glyphs.at(-1).x + plan[0].glyphs.at(-1).adv) * s + 6;
   out +=
-    `<rect y="${r(y - size * 0.7)}" width="5" height="${r(curH)}" rx="1.5" fill="${C.cempasuchil}" x="${r(staticX)}">` +
+    `<rect y="${r(y - size * 0.76)}" width="4" height="${r(curH)}" rx="1.5" fill="${C.crimsonBright}" x="${r(staticX)}">` +
     `<animate attributeName="x" calcMode="discrete" dur="${T}s" repeatCount="indefinite" ` +
     `keyTimes="${times.map(f).join(';')}" values="${xs.map((v) => r(x + v + 6, 1)).join(';')}"/>` +
     `<animate attributeName="opacity" calcMode="discrete" values="1;0" keyTimes="0;.5" dur=".9s" repeatCount="indefinite"/>` +
